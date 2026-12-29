@@ -35,6 +35,13 @@ func main() {
 
 ```
 
+For approximate substring matches, pass the search term first. Characters
+before and after the matching substring do not count toward the distance.
+
+```go
+distance := levenshtein.ComputeSubstringDistance("café", "au cafe noir") // 1
+```
+
 Benchmarks
 ----------
 

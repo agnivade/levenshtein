@@ -199,3 +199,27 @@ func FuzzComputeDistanceEqual(f *testing.F) {
 		}
 	})
 }
+
+func TestComputeSubstringDistance(t *testing.T) {
+	for _, tt := range []struct {
+		needle, haystack string
+		want             int
+	}{
+		{"", "", 0},
+		{"", "abc", 0},
+		{"世界", "", 2},
+		{"train", "the train is late", 0},
+		{"train", "the rain is late", 1},
+		{"train", "the trrain is late", 1},
+		{"train", "trail", 1},
+		{"abc", "b", 2},
+		{"café", "au cafe noir", 1},
+		{"東京", "新東京駅", 0},
+		{"ab", "axxxb", 1},
+		{"abc", strings.Repeat("x", 65536) + "abc", 0},
+	} {
+		if got := agnivade.ComputeSubstringDistance(tt.needle, tt.haystack); got != tt.want {
+			t.Errorf("ComputeSubstringDistance(%q, %q) = %d, want %d", tt.needle, tt.haystack, got, tt.want)
+		}
+	}
+}

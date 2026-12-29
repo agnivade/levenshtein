@@ -50,12 +50,26 @@ func ComputeDistance(a, b string) int {
 
 	// A uint16 row holds a distance through 65535. Longer strings use int.
 	if len(s2) > 65535 {
-		return distance[int](s1, s2)
+		return distance[int](s1, s2, false)
 	}
-	return int(distance[uint16](s1, s2))
+	return int(distance[uint16](s1, s2, false))
 }
 
-func distance[T uint16 | int](s1, s2 []rune) T {
+// ComputeSubstringDistance returns the smallest Levenshtein distance between
+// needle and any contiguous substring of haystack, including the empty string.
+// Like ComputeDistance, it compares runes without Unicode normalization.
+func ComputeSubstringDistance(needle, haystack string) int {
+	if needle == "" {
+		return 0
+	}
+	if haystack == "" {
+		return utf8.RuneCountInString(needle)
+	}
+	// Unlike full-string distance the arguments are not interchangeable.
+	return distance[int]([]rune(needle), []rune(haystack), true)
+}
+
+func distance[T uint16 | int](s1, s2 []rune, substring bool) T {
 	lenS1 := len(s1)
 	lenS2 := len(s2)
 
@@ -81,9 +95,14 @@ func distance[T uint16 | int](s1, s2 []rune) T {
 	_ = x[lenS1]
 	y := x[1:]
 	y = y[:lenS1]
+	best := T(lenS1) // match against the empty substring
 	// fill in the rest
 	for i := 0; i < lenS2; i++ {
 		prev := T(i + 1)
+		if substring {
+			// Any prefix of the haystack can be skipped for free.
+			prev = 0
+		}
 		for j := 0; j < lenS1; j++ {
 			current := x[j] // match
 			if s2[i] != s1[j] {
@@ -93,6 +112,15 @@ func distance[T uint16 | int](s1, s2 []rune) T {
 			prev = current
 		}
 		x[lenS1] = prev
+		if substring && prev < best {
+			best = prev
+			if best == 0 {
+				return 0
+			}
+		}
+	}
+	if substring {
+		return best
 	}
 	return x[lenS1]
 }
