@@ -14,9 +14,7 @@ Normalization and segmentation are preprocessing decisions; they do not change t
 - https://unicode.org/reports/tr15/
 - https://unicode.org/reports/tr29/
 
-#### Limitation
-
-As a performance optimization, the library can handle strings only up to 65536 characters (runes). If you need to handle strings larger than that, please pin to version 1.0.3.
+Strings of 65535 runes or fewer keep the uint16 row. Longer strings use an int row, so the distance does not wrap.
 
 Install
 -------
