@@ -217,9 +217,33 @@ func TestComputeSubstringDistance(t *testing.T) {
 		{"東京", "新東京駅", 0},
 		{"ab", "axxxb", 1},
 		{"abc", strings.Repeat("x", 65536) + "abc", 0},
+		{strings.Repeat("x", 65535), "a", 65535},
+		{strings.Repeat("x", 65536), "a", 65536},
 	} {
 		if got := agnivade.ComputeSubstringDistance(tt.needle, tt.haystack); got != tt.want {
 			t.Errorf("ComputeSubstringDistance(%q, %q) = %d, want %d", tt.needle, tt.haystack, got, tt.want)
 		}
 	}
+}
+
+func FuzzComputeSubstringDistance(f *testing.F) {
+	f.Add("train", "a rain")
+	f.Add("東京", "新東京駅")
+	f.Add("abc", "")
+	f.Fuzz(func(t *testing.T, needle, haystack string) {
+		// Bound the exhaustive reference calculation for each fuzz input.
+		if len(needle) > 32 || len(haystack) > 32 {
+			t.Skip()
+		}
+		runes := []rune(haystack)
+		want := agnivade.ComputeDistance(needle, "")
+		for start := range runes {
+			for end := start + 1; end <= len(runes); end++ {
+				want = min(want, agnivade.ComputeDistance(needle, string(runes[start:end])))
+			}
+		}
+		if got := agnivade.ComputeSubstringDistance(needle, haystack); got != want {
+			t.Fatalf("ComputeSubstringDistance(%q, %q) = %d, want %d", needle, haystack, got, want)
+		}
+	})
 }

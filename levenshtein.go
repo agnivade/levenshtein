@@ -66,7 +66,13 @@ func ComputeSubstringDistance(needle, haystack string) int {
 		return utf8.RuneCountInString(needle)
 	}
 	// Unlike full-string distance the arguments are not interchangeable.
-	return distance[int]([]rune(needle), []rune(haystack), true)
+	s1, s2 := []rune(needle), []rune(haystack)
+	// Deleting the needle prefix is always an option, so a row entry
+	// never exceeds the needle length, even for a very long haystack.
+	if len(s1) > 65535 {
+		return distance[int](s1, s2, true)
+	}
+	return int(distance[uint16](s1, s2, true))
 }
 
 func distance[T uint16 | int](s1, s2 []rune, substring bool) T {
